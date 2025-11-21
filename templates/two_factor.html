@@ -1,0 +1,10 @@
+<h2>Введіть 2FA код</h2>
+<form method="POST">
+    <input type="text" name="code" placeholder="Код з пошти" required>
+    <button type="submit">Підтвердити</button>
+</form>
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <ul style="color:red;">{% for msg in messages %}<li>{{ msg }}</li>{% endfor %}</ul>
+  {% endif %}
+{% endwith %}

@@ -1,0 +1,14 @@
+<h2>Профіль {{ username }}</h2>
+<form method="POST">
+    <label>
+        <input type="checkbox" name="2fa" {% if user['2fa_enabled'] %}checked{% endif %}>
+        Увімкнути 2FA
+    </label><br><br>
+    <button type="submit">Зберегти</button>
+</form>
+<a href="/login">Вийти</a>
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <ul style="color:green;">{% for msg in messages %}<li>{{ msg }}</li>{% endfor %}</ul>
+  {% endif %}
+{% endwith %}
