@@ -213,7 +213,8 @@ def login():
             attempts[username]["count"] = 0
             save_attempts(attempts)
             flash("Вхід успішний!")
-            return "✅ Ви увійшли в систему!"
+            return redirect(url_for("profile", username=username))
+
         else:
             attempts[username]["count"] += 1
             attempts[username]["last_attempt"] = str(secrets.token_urlsafe(8))
@@ -231,7 +232,7 @@ def two_factor():
             user = session.pop("2fa_user")
             session.pop("2fa_code")
             flash("✅ Вхід через 2FA успішний!")
-            return f"Ви увійшли як {user}"
+            return redirect(url_for("profile", username=user))
         else:
             flash("Невірний 2FA код!")
             return redirect(url_for("two_factor"))
@@ -292,7 +293,7 @@ def google_login():
         save_users(users)
 
     flash(f"✅ Вхід через Google успішний! Привіт, {name}")
-    return f"Вітаю, {name}! (Google Login)"
+    return redirect(url_for("profile", username=name))
 
 
 

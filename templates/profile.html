@@ -1,14 +1,111 @@
-<h2>Профіль {{ username }}</h2>
-<form method="POST">
-    <label>
-        <input type="checkbox" name="2fa" {% if user['2fa_enabled'] %}checked{% endif %}>
-        Увімкнути 2FA
-    </label><br><br>
-    <button type="submit">Зберегти</button>
-</form>
-<a href="/login">Вийти</a>
-{% with messages = get_flashed_messages() %}
-  {% if messages %}
-    <ul style="color:green;">{% for msg in messages %}<li>{{ msg }}</li>{% endfor %}</ul>
-  {% endif %}
-{% endwith %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Профіль</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .profile-container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            width: 380px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            color: #333;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #4A90E2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #357ABD;
+        }
+
+        .logout-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            text-decoration: none;
+            color: #555;
+            font-size: 15px;
+            transition: color 0.3s;
+        }
+
+        .logout-link:hover {
+            color: #000;
+        }
+
+        .flash-messages {
+            background: #e9ffe9;
+            color: #006400;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            list-style: none;
+        }
+
+        .flash-messages li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-container">
+        <h2>Профіль {{ username }}</h2>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <ul class="flash-messages">{% for msg in messages %}<li>{{ msg }}</li>{% endfor %}</ul>
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <label class="checkbox-container">
+                <input type="checkbox" name="2fa" {% if user['2fa_enabled'] %}checked{% endif %}>
+                Увімкнути двофакторну автентифікацію
+            </label>
+            <button type="submit">Зберегти</button>
+        </form>
+
+        <a href="/login" class="logout-link">Вийти</a>
+    </div>
+</body>
+</html>

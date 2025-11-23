@@ -3,26 +3,121 @@
 <head>
     <meta charset="UTF-8">
     <title>Реєстрація</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .form-container {
+            background: #fff;
+            padding: 40px 50px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            width: 350px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        input[type="text"], input[type="password"], input[type="email"] {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 8px 0 20px 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input:focus {
+            border-color: #4A90E2;
+            box-shadow: 0 0 5px rgba(74, 144, 226, 0.5);
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #4A90E2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #357ABD;
+        }
+
+        p {
+            text-align: center;
+            margin-top: 20px;
+            color: #555;
+        }
+
+        p a {
+            color: #4A90E2;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        p a:hover {
+            text-decoration: underline;
+        }
+
+        .captcha-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .flash-messages {
+            background: #ffe0e0;
+            color: #b00000;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            list-style: none;
+        }
+
+        .flash-messages li {
+            margin: 5px 0;
+        }
+    </style>
 </head>
 <body>
-    <h2>Реєстрація</h2>
-    <form method="POST">
-        <input type="text" name="username" placeholder="Логін" required><br><br>
-        <input type="password" name="password" placeholder="Пароль" required><br><br>
-        <input type="email" name="email" placeholder="Email" required><br><br>
+    <div class="form-container">
+        <h2>Реєстрація</h2>
 
-        <!-- Графічна CAPTCHA -->
-        <img src="{{ url_for('captcha_png') }}" alt="CAPTCHA"><br><br>
-        <input type="text" name="captcha_answer" placeholder="Введіть текст з картинки" required><br><br>
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <ul class="flash-messages">{% for msg in messages %}<li>{{ msg }}</li>{% endfor %}</ul>
+          {% endif %}
+        {% endwith %}
 
-        <button type="submit">Зареєструватися</button>
-    </form>
-    <p>Вже маєте акаунт? <a href="/login">Увійти</a></p>
+        <form method="POST">
+            <input type="text" name="username" placeholder="Логін" required>
+            <input type="password" name="password" placeholder="Пароль" required>
+            <input type="email" name="email" placeholder="Email" required>
 
-    {% with messages = get_flashed_messages() %}
-      {% if messages %}
-        <ul style="color:red;">{% for msg in messages %}<li>{{ msg }}</li>{% endfor %}</ul>
-      {% endif %}
-    {% endwith %}
+            <div class="captcha-container">
+                <img src="{{ url_for('captcha_png') }}" alt="CAPTCHA">
+            </div>
+            <input type="text" name="captcha_answer" placeholder="Введіть текст з картинки" required>
+
+            <button type="submit">Зареєструватися</button>
+        </form>
+        <p>Вже маєте акаунт? <a href="/login">Увійти</a></p>
+    </div>
 </body>
 </html>
