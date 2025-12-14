@@ -12,6 +12,7 @@ app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY")
 
 DATA_FILE = "users.json"
+TWO_FA_CODES = {}
 
 # --- Конфігурація Flask-Mail ---
 app.config.update(
@@ -153,55 +154,94 @@ def activate(username, token):
         return redirect(url_for("register"))
 
 ATTEMPT_LIMIT = 5
-LOG_FILE = "login_attempts.json"
-
-def load_attempts():
+LOG_FILE = "login_logs.json"
+ATTEMPTS_FILE = "login_attempts.json"
+def load_logs():
     if not os.path.exists(LOG_FILE):
-        return {}
+        return []
     try:
         with open(LOG_FILE, "r", encoding="utf-8") as f:
             data = f.read().strip()
-            return json.loads(data) if data else {}
+            return json.loads(data) if data else []
     except json.JSONDecodeError:
-        return {}
+        return []
 
-def save_attempts(attempts):
+def save_logs(logs):
     with open(LOG_FILE, "w", encoding="utf-8") as f:
-        json.dump(attempts, f, indent=4)
+        json.dump(logs, f, indent=4, ensure_ascii=False)
 
+def log_login_attempt(username, result):
+    logs = load_logs()
+    logs.append({
+        "username": username,
+        "ip": request.remote_addr,
+        "time": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
+        "result": result
+    })
+    save_logs(logs)
+    
+def save_attempts(attempts): 
+    with open(ATTEMPTS_FILE, "w", encoding="utf-8") as f:         
+        json.dump(attempts, f, indent=4, ensure_ascii=False)
+def load_attempts():
+    if not os.path.exists(ATTEMPTS_FILE):
+        return {}
+    with open(ATTEMPTS_FILE, "r", encoding="utf-8") as f:
+        return json.loads(f.read() or "{}")
+
+FAILED_COUNTER = {}
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
         username = request.form["username"]
         password = request.form["password"]
+        ip = request.remote_addr
 
         users = load_users()
         attempts = load_attempts()
+
         if username not in attempts:
             attempts[username] = {"count": 0, "last_attempt": None}
 
+        
         if username not in users:
+            log_login_attempt(username, "FAILED (NO USER)")
             flash("Такого користувача не існує! Зареєструйтеся.")
             return redirect(url_for("register"))
 
+        
         if attempts[username]["count"] >= ATTEMPT_LIMIT:
+            log_login_attempt(username, "BLOCKED")
             flash(f"Заблоковано після {ATTEMPT_LIMIT} невдалих спроб! Спробуйте пізніше.")
             return redirect(url_for("login"))
 
+       
         if users[username]["password"] == hash_password(password):
             if not users[username]["active"]:
+                log_login_attempt(username, "FAILED (NOT ACTIVE)")
                 flash("Акаунт не активовано. Перевірте пошту.")
                 return redirect(url_for("login"))
 
+        
             if users[username].get("2fa_enabled"):
-               
                 code_2fa = str(random.randint(100000, 999999))
-                session["2fa_code"] = code_2fa
-                session["2fa_user"] = username
+                code_hash = hashlib.sha256(code_2fa.encode()).hexdigest()
+                expires = datetime.now(timezone.utc) + timedelta(minutes=5)
 
-                
+                TWO_FA_CODES[username] = {
+                    "hash": code_hash,
+                    "expires": expires
+                }
+
+                session["2fa_user"] = username
+                log_login_attempt(username, "2FA REQUIRED")
+
                 try:
-                    msg = Message("Ваш 2FA код", sender=app.config['MAIL_USERNAME'], recipients=[users[username]["email"]])
+                    msg = Message(
+                        "Ваш 2FA код",
+                        sender=app.config['MAIL_USERNAME'],
+                        recipients=[users[username]["email"]]
+                    )
                     msg.body = f"Код для входу: {code_2fa}"
                     mail.send(msg)
                 except:
@@ -209,28 +249,52 @@ def login():
 
                 return redirect(url_for("two_factor"))
 
-            
+           
             attempts[username]["count"] = 0
             save_attempts(attempts)
+            log_login_attempt(username, "SUCCESS")
             flash("Вхід успішний!")
             return redirect(url_for("profile", username=username))
 
+        
         else:
             attempts[username]["count"] += 1
-            attempts[username]["last_attempt"] = str(secrets.token_urlsafe(8))
+            attempts[username]["last_attempt"] = datetime.now(timezone.utc).isoformat()
             save_attempts(attempts)
+
+            log_login_attempt(username, "FAILED")
+
+            if attempts[username]["count"] >= ATTEMPT_LIMIT:
+                log_login_attempt(username, "BLOCKED")
+
             flash(f"Невірний пароль! Спроба {attempts[username]['count']} з {ATTEMPT_LIMIT}")
             return redirect(url_for("login"))
 
     return render_template("login.html")
 
+
 @app.route("/two_factor", methods=["GET", "POST"])
 def two_factor():
     if request.method == "POST":
         code = request.form["code"]
-        if code == session.get("2fa_code") and "2fa_user" in session:
-            user = session.pop("2fa_user")
-            session.pop("2fa_code")
+        user = session.get("2fa_user")
+
+        if not user or user not in TWO_FA_CODES:
+            flash("2FA сесія недійсна")
+            return redirect(url_for("login"))
+
+        record = TWO_FA_CODES[user]
+
+        if datetime.now(timezone.utc) > record["expires"]:
+            del TWO_FA_CODES[user]
+            flash("Термін дії 2FA коду минув")
+            return redirect(url_for("login"))
+
+        code_hash = hashlib.sha256(code.encode()).hexdigest()
+
+        if code_hash == record["hash"]:
+            del TWO_FA_CODES[user]
+            session.pop("2fa_user")
             flash("✅ Вхід через 2FA успішний!")
             return redirect(url_for("profile", username=user))
         else:

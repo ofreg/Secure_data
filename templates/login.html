@@ -120,6 +120,9 @@
             <input type="password" name="password" placeholder="Пароль" required>
             <button type="submit">Увійти</button>
         </form>
+        <p>
+        <a href="{{ url_for('forgot_password') }}">Забули пароль?</a>
+        </p>
 
         <a class="google-login" href="{{ url_for('google.login') }}">🔑 Увійти через Google</a>
         <p>Ще не маєте акаунта? <a href="/register">Зареєструйтеся</a></p>

@@ -1,0 +1,62 @@
+[
+    {
+        "username": "ofreg13@gmail.comB",
+        "ip": "127.0.0.1",
+        "time": "2025-12-14 13:27:38",
+        "result": "SUCCESS"
+    },
+    {
+        "username": "ofreg13@gmail.comA",
+        "ip": "127.0.0.1",
+        "time": "2025-12-14 13:29:12",
+        "result": "FAILED"
+    },
+    {
+        "username": "ofreg13@gmail.comA",
+        "ip": "127.0.0.1",
+        "time": "2025-12-14 13:29:14",
+        "result": "FAILED"
+    },
+    {
+        "username": "ofreg13@gmail.comA",
+        "ip": "127.0.0.1",
+        "time": "2025-12-14 13:29:15",
+        "result": "FAILED"
+    },
+    {
+        "username": "ofreg13@gmail.comA",
+        "ip": "127.0.0.1",
+        "time": "2025-12-14 13:29:17",
+        "result": "FAILED"
+    },
+    {
+        "username": "ofreg13@gmail.comA",
+        "ip": "127.0.0.1",
+        "time": "2025-12-14 13:29:18",
+        "result": "FAILED"
+    },
+    {
+        "username": "ofreg13@gmail.comA",
+        "ip": "127.0.0.1",
+        "time": "2025-12-14 13:29:18",
+        "result": "BLOCKED"
+    },
+    {
+        "username": "ofreg13@gmail.comA",
+        "ip": "127.0.0.1",
+        "time": "2025-12-14 13:29:20",
+        "result": "BLOCKED"
+    },
+    {
+        "username": "ofreg13@gmail.comB",
+        "ip": "127.0.0.1",
+        "time": "2025-12-14 13:29:46",
+        "result": "2FA REQUIRED"
+    },
+    {
+        "username": "ofreg13@gmail.comB",
+        "ip": "127.0.0.1",
+        "time": "2025-12-14 13:30:45",
+        "result": "2FA REQUIRED"
+    }
+]

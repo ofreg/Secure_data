@@ -1,0 +1,23 @@
+{
+    "ofreg13@gmail.comB": {
+        "password": "a2ed63db4d00941e93a626a471aa4dcc77471f87ca2fbf1c4ff7ab19fad797b0",
+        "email": "ofreg13@gmail.com",
+        "active": true,
+        "token": "",
+        "2fa_enabled": true
+    },
+    "ofreg13@gmail.comA": {
+        "password": "37795a59ae8deb5adf557fb646c2b973781970a0973fbed00296c35c4a9b9904",
+        "email": "ofreg13@gmail.com",
+        "active": true,
+        "token": "",
+        "2fa_enabled": false
+    },
+    "\u041e\u043b\u0435\u043a\u0441\u0430\u043d\u0434\u0440 \u041c\u0430\u0446\u044c\u043a\u0435\u0432\u0438\u0447": {
+        "email": "ofreg13@gmail.com",
+        "password": "",
+        "active": true,
+        "token": "",
+        "2fa_enabled": false
+    }
+}
